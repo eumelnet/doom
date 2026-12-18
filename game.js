@@ -3,6 +3,8 @@ import { Doom, RenderingMode, EvType, Skill } from '@reinbert/doom-ts';
 const canvas = document.querySelector('canvas');
 const form = document.querySelector('form');
 const status = document.querySelector('output');
+const version = document.querySelector('#version');
+if (version) version.textContent = 'Build ' + new URL(import.meta.url).searchParams.get('v');
 document.querySelector('#full').onclick = async () => {
   await canvas.parentElement.requestFullscreen();
   if (form.hidden) canvas.focus();
@@ -43,16 +45,23 @@ form.onsubmit = async event => {
     const doom = new Doom({ iwad: 'DOOM.WAD', config: 'data:text/plain,', screen2d: canvas, input: canvas,
       renderingMode: RenderingMode.Legacy, episode: Number(form.elements.episode.value),
       skill: form.elements.skill.selectedIndex });
-    doom.onError = fail;
+    // Stop the loop before another frame can mask the original loading error.
+    doom.onError = error => {
+      fail(error);
+      doom.quit();
+    };
     doom.iSound.audioCtx = new AudioContext();
-    // Early registered WADs have only the HUD font's minus sign.
+    // Early WADs lack the separate status bar and intermission minus signs.
     const load = doom.wad.cacheLumpName.bind(doom.wad);
     doom.wad.cacheLumpName = (name, ...args) => {
-      if (name === 'STTMINUS' && doom.wad.checkNumForName(name) < 0) name = 'STCFN045';
+      if ((name === 'STTMINUS' || name === 'WIMINUS') && doom.wad.checkNumForName(name) < 0) {
+        name = 'STCFN045';
+      }
       return load(name, ...args);
     };
     installCheats(doom);
     await doom.init();
+    if (doom.quitted) return;
     canvas.width = doom.rVideo.width;
     canvas.height = doom.rVideo.height;
     status.textContent = '';
