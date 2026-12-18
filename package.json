@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild game.js --bundle --alias:smplr=./synth.js --format=esm --minify --outfile=browser.js",
+    "start": "python3 start.py"
+  },
+  "dependencies": { "@reinbert/doom-ts": "0.1.2" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

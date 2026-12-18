@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOOM · Browserfassung</title>
+<style>
+  * { box-sizing:border-box }
+  body { background:#100f0e; color:#ece2ce; font:16px/1.6 monospace; margin:0; min-height:100vh; display:grid; place-items:center }
+  main { width:min(94vw, 104vh, 1056px); padding:16px 0 }
+  header,form { display:flex; flex-wrap:wrap; align-items:center; gap:12px }
+  header { justify-content:space-between; margin-bottom:12px }
+  strong { font:bold 32px Impact,sans-serif; letter-spacing:3px; color:#ffa645 }
+  section { position:relative; background:black; outline:1px solid #594637; display:grid; place-items:center }
+  canvas { width:100% !important; height:auto !important; aspect-ratio:4/3; image-rendering:pixelated; outline:none }
+  section:fullscreen canvas { width:min(100vw,133.33vh) !important }
+  form { position:absolute; flex-direction:column; width:min(90%,340px) }
+  [hidden] { display:none }
+  select,button { background:#302823; color:inherit; font:inherit; border:1px solid #73553e; padding:6px 12px; cursor:pointer }
+  form>* { width:100% }
+  form button { background:#a42b17; font-weight:bold }
+  button:hover { border-color:#ffa645 }
+  p { color:#bcb09f; margin:12px 0 0 }
+  output { position:absolute; color:#ffb380; background:#150e09; max-width:95% }
+</style>
+<main>
+  <header><strong>DOOM</strong><button id="full">Vollbild</button></header>
+  <section>
+    <canvas tabindex="0" width="320" height="200"></canvas>
+    <form>
+      <select aria-label="Episode" id="episode">
+        <option value="1">1 · Knee-Deep in the Dead</option>
+        <option value="2">2 · The Shores of Hell</option>
+        <option value="3">3 · Inferno</option>
+      </select>
+      <select aria-label="Schwierigkeit" id="skill">
+        <option>I'm too young to die</option><option>Hey, not too rough</option>
+        <option selected>Hurt me plenty</option><option>Ultra-Violence</option><option>Nightmare!</option>
+      </select>
+      <button>Spiel starten</button>
+    </form>
+    <output></output>
+  </section>
+  <p>Pfeiltasten: bewegen und drehen · , / .: seitwärts · Umschalt: rennen · Strg links: feuern · Leertaste: benutzen · 1–7: Waffen · Tab: Karte · Esc: Menü</p>
+</main>
+<script type="module" src="browser.js"></script>
+</html>

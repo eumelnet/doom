@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: doom-web
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: doom-web
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: doom-web
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: doom-web
+          # owner/repository durch den GHCR-Pfad des GitHub-Projekts ersetzen.
+          image: ghcr.io/owner/repository:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 101
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          readinessProbe:
+            httpGet:
+              path: /index.html
+              port: http
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          volumeMounts:
+            - name: game-data
+              mountPath: /usr/share/nginx/html/DOOM.WAD
+              subPath: DOOM.WAD
+              readOnly: true
+      volumes:
+        - name: game-data
+          # Vorhandener PVC mit lesbarer DOOM.WAD im Stammverzeichnis.
+          persistentVolumeClaim:
+            claimName: doom-data
+            readOnly: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: doom-web
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: doom-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
