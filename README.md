@@ -51,23 +51,18 @@ docker run --rm --name doom-web \
 
 Die Datei muss für den Nginx-Prozess im Container lesbar sein. Das Spiel ist unter [http://127.0.0.1:8080/](http://127.0.0.1:8080/) erreichbar.
 
-## Kubernetes
+## Kubernetes mit Helm
 
-[k8s/deployment.yaml](k8s/deployment.yaml) definiert den Namespace `spiele`, den PVC `doom-data`, das Deployment `doom-web`, einen ClusterIP-Service und den Ingress `doom.b.eumel.de`.
+**Zusätzlich zum Image erforderlich:** `DOOM.WAD`. Für den automatischen Start auf `https://doom.b.eumel.de` liest ein Init-Container die Originaldaten aus dem privaten Repository [spiele-data](https://github.com/eumelnet/spiele-data). Er prüft SHA-256, ergänzt fehlende Dateien im PVC `doom-data` und bricht bei abweichenden Dateien ab. Der Webserver hat nur Lesezugriff auf die Daten.
 
-Das Manifest ist auf den bestehenden Cluster zugeschnitten: StorageClass `local-path`, Ingress-Klasse `nginx`, cert-manager mit ClusterIssuer `letsencrypt` und OAuth über `oauth.b.eumel.de`. Für andere Cluster diese Werte und die Domain anpassen. Der Zugriffsschutz muss auch `/DOOM.WAD` abdecken.
+Im Checkout von `spiele-data` einmal pro Cluster [Namespace und Secret einrichten](https://github.com/eumelnet/spiele-data#neuer-cluster). Dann im selben Checkout:
 
-**Erstinstallation:** Vor dem Start des Web-Pods die Datei `DOOM.WAD` im Stammverzeichnis des PVC `doom-data` bereitstellen. Das Deployment bindet sie als einzelne Datei per `subPath` schreibgeschützt ein. Bei einem neuen Cluster zuerst Namespace und PVC aus den ersten beiden YAML-Dokumenten anlegen und das Volume über einen temporären Pod befüllen.
-
-**Deployment aktualisieren:** Bei vorhandenem, befülltem PVC im Repository ausführen:
-
-```bash
-kubectl apply -f k8s/deployment.yaml
+```sh
+sh deploy.sh doom
 kubectl -n spiele rollout status deployment/doom-web
-kubectl -n spiele get pods,svc,ingress,pvc
 ```
 
-Für einen lokalen Test ohne Ingress: `kubectl -n spiele port-forward svc/doom-web 8080:80`.
+Das Skript verwendet `webapp` 0.2.0 mit `common.yaml` und `helm/doom.yaml`. Es setzt `local-path`, nginx-Ingress, OAuth und den ClusterIssuer `letsencrypt` voraus. Das [bisherige Manifest](k8s/deployment.yaml) bleibt als Alternative für manuell befüllte PVCs. Nicht parallel zum Helm-Release anwenden.
 
 ## Entwicklung und Releases
 
